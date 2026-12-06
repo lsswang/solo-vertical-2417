@@ -1,0 +1,32 @@
+{
+  "period": "2026Q4",
+  "title": "未收齐季报演示：期望 PA/PB/PC，实到仅 PA/PB，PC 凭单缺失（PA→PB→PC）",
+  "source": "paper-desk-fixture/2026Q4-partial-package",
+  "received_at": "2026-12-01T09:00:00",
+  "expected_funds": ["PA", "PB", "PC"],
+  "terminal_names": {
+    "STK_GREEN": "绿股",
+    "STK_BLUE": "蓝股",
+    "STK_WHITE": "白股"
+  },
+  "reports": [
+    {
+      "fund_id": "PA",
+      "source": "PA-2026Q4-成分份额表",
+      "received_at": "2026-12-01T09:05:00",
+      "rows": [
+        {"target": "STK_GREEN", "kind": "ASSET", "weight": "1/2", "ref": "PA-1"},
+        {"target": "PB", "kind": "FUND", "weight": "1/2", "ref": "PA-2"}
+      ]
+    },
+    {
+      "fund_id": "PB",
+      "source": "PB-2026Q4-成分份额表",
+      "received_at": "2026-12-01T09:06:00",
+      "rows": [
+        {"target": "STK_BLUE", "kind": "ASSET", "weight": "1/2", "ref": "PB-1"},
+        {"target": "PC", "kind": "FUND", "weight": "1/2", "ref": "PB-2"}
+      ]
+    }
+  ]
+}

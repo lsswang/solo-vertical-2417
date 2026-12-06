@@ -1,0 +1,5 @@
+{
+  "policy": "POLICY-LOOP-LENIENT",
+  "note": "封闭环案子：行业上限全部宽松，唯一阻断点是封闭组不可穿透",
+  "caps": {}
+}

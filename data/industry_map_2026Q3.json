@@ -1,0 +1,22 @@
+{
+  "period": "2026Q3",
+  "version": "IND-MAP-2026Q3-v1",
+  "asset_category": {
+    "STK_BLUE": "IND_BLUE",
+    "STK_RED": "IND_RED",
+    "STK_GREEN": "IND_GREEN",
+    "STK_YELLOW": "IND_YELLOW",
+    "STK_WHITE": "IND_WHITE",
+    "STK_BLACK": "IND_BLACK",
+    "CASH": "CASH"
+  },
+  "category_name": {
+    "IND_BLUE": "蓝色行业（蓝股类）",
+    "IND_RED": "红色行业（红类）",
+    "IND_GREEN": "绿色行业（绿股类）",
+    "IND_YELLOW": "黄色行业（黄股类）",
+    "IND_WHITE": "白色行业（白股类）",
+    "IND_BLACK": "黑色行业（黑股类）",
+    "CASH": "现金（独立最终类别）"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "period": "2026Q1",
+  "title": "十只基金季报批：仅 A 与 B 共持，C-J 分属不同组合",
+  "source": "paper-desk-fixture/2026Q1-quarterly-package",
+  "received_at": "2026-03-28T09:00:00",
+  "expected_funds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+  "terminal_names": {
+    "STK_BLUE": "蓝股",
+    "STK_RED": "红股",
+    "STK_GREEN": "绿股",
+    "STK_YELLOW": "黄股",
+    "STK_WHITE": "白股",
+    "STK_BLACK": "黑股",
+    "CASH": "登记现金"
+  },
+  "reports": [
+    {
+      "fund_id": "A",
+      "source": "A-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:05:00",
+      "rows": [
+        {"target": "STK_BLUE", "kind": "ASSET", "weight": "1/2", "ref": "A-1"},
+        {"target": "B", "kind": "FUND", "weight": "1/2", "ref": "A-2"}
+      ]
+    },
+    {
+      "fund_id": "B",
+      "source": "B-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:06:00",
+      "rows": [
+        {"target": "STK_RED", "kind": "ASSET", "weight": "1/2", "ref": "B-1"},
+        {"target": "A", "kind": "FUND", "weight": "1/2", "ref": "B-2"}
+      ]
+    },
+    {
+      "fund_id": "C",
+      "source": "C-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:07:00",
+      "rows": [
+        {"target": "STK_GREEN", "kind": "ASSET", "weight": "1/2", "ref": "C-1"},
+        {"target": "CASH", "kind": "CASH", "weight": "1/2", "ref": "C-2"}
+      ]
+    },
+    {
+      "fund_id": "D",
+      "source": "D-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:08:00",
+      "rows": [
+        {"target": "STK_BLUE", "kind": "ASSET", "weight": "1/3", "ref": "D-1"},
+        {"target": "STK_YELLOW", "kind": "ASSET", "weight": "2/3", "ref": "D-2"}
+      ]
+    },
+    {
+      "fund_id": "E",
+      "source": "E-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:09:00",
+      "rows": [
+        {"target": "STK_RED", "kind": "ASSET", "weight": "1/4", "ref": "E-1"},
+        {"target": "STK_WHITE", "kind": "ASSET", "weight": "3/4", "ref": "E-2"}
+      ]
+    },
+    {
+      "fund_id": "F",
+      "source": "F-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:10:00",
+      "rows": [
+        {"target": "STK_GREEN", "kind": "ASSET", "weight": "1/3", "ref": "F-1"},
+        {"target": "STK_BLACK", "kind": "ASSET", "weight": "2/3", "ref": "F-2"}
+      ]
+    },
+    {
+      "fund_id": "G",
+      "source": "G-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:11:00",
+      "rows": [
+        {"target": "STK_YELLOW", "kind": "ASSET", "weight": "1/2", "ref": "G-1"},
+        {"target": "CASH", "kind": "CASH", "weight": "1/2", "ref": "G-2"}
+      ]
+    },
+    {
+      "fund_id": "H",
+      "source": "H-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:12:00",
+      "rows": [
+        {"target": "STK_WHITE", "kind": "ASSET", "weight": "1/3", "ref": "H-1"},
+        {"target": "STK_GREEN", "kind": "ASSET", "weight": "2/3", "ref": "H-2"}
+      ]
+    },
+    {
+      "fund_id": "I",
+      "source": "I-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:13:00",
+      "rows": [
+        {"target": "STK_BLACK", "kind": "ASSET", "weight": "1/2", "ref": "I-1"},
+        {"target": "STK_RED", "kind": "ASSET", "weight": "1/2", "ref": "I-2"}
+      ]
+    },
+    {
+      "fund_id": "J",
+      "source": "J-2026Q1-成分份额表",
+      "received_at": "2026-03-28T09:14:00",
+      "rows": [
+        {"target": "CASH", "kind": "CASH", "weight": "1/2", "ref": "J-1"},
+        {"target": "STK_BLUE", "kind": "ASSET", "weight": "1/4", "ref": "J-2"},
+        {"target": "STK_YELLOW", "kind": "ASSET", "weight": "1/4", "ref": "J-3"}
+      ]
+    }
+  ]
+}

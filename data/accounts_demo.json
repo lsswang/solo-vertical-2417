@@ -1,0 +1,21 @@
+{
+  "accounts": [
+    {
+      "account_id": "ACCT_EMPTY",
+      "name": "空户（无直接持仓）",
+      "direct_holdings": {}
+    },
+    {
+      "account_id": "ACCT_RED1",
+      "name": "本户账上已添 1 元红股",
+      "direct_holdings": {
+        "STK_RED": "1"
+      }
+    },
+    {
+      "account_id": "ACCT_LOOP",
+      "name": "三节点+封闭组案子户",
+      "direct_holdings": {}
+    }
+  ]
+}

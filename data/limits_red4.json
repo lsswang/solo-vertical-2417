@@ -1,0 +1,7 @@
+{
+  "policy": "POLICY-DEMO-RED4",
+  "note": "红类绝对金额上限 4 元；其余行业宽松（未列上限=不限）",
+  "caps": {
+    "IND_RED": "4"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "core_A_red_fraction_Q1": "1/3",
+  "core_A_blue_fraction_Q1": "2/3",
+  "subscribe_12_A_Q1_red_amount": "4",
+  "Q1_order_A": {
+    "order_no": "RISK-20260330-0001",
+    "subscription_no": "SIM-20260330-0001",
+    "status": "APPROVED",
+    "code": "OK"
+  },
+  "red1_order": {
+    "order_no": "RISK-20260330-0002",
+    "status": "REJECTED",
+    "code": "LIMIT_EXCEEDED",
+    "red_total": "5"
+  },
+  "doc_A_fingerprint_match_batch": true,
+  "C_during_outage_doc": "SIGNED_REPORT_NOT_AVAILABLE",
+  "C_during_outage_batch": "APPROVED",
+  "C_after_recovery_doc": "APPROVED",
+  "Q2_A_red_fraction": "1/2",
+  "Q2_subscribe_12_A_red_amount": "6",
+  "Q2_order": {
+    "order_no": "RISK-20260630-0004",
+    "status": "REJECTED",
+    "code": "LIMIT_EXCEEDED"
+  },
+  "old_Q1_order_unchanged": true,
+  "reclass_report_fingerprint_unchanged": true,
+  "Q3_W": {
+    "green": "1/2",
+    "blue": "9/76",
+    "red": "3/38",
+    "cash": "1/19",
+    "unknown": "1/4"
+  },
+  "Q3_loop_trace_unknown_yuan_on_76": "19",
+  "Q3_loop_order_code": "CLOSED_LOOP_UNATTRIBUTABLE",
+  "Q4_missing_order_code": "REPORTS_INCOMPLETE",
+  "Q4_recovered_order": {
+    "status": "APPROVED",
+    "subscription_no": "SIM-20261202-0001"
+  },
+  "checks_passed": 45,
+  "checks_total": 45
+}

@@ -1,0 +1,31 @@
+{
+  "period": "2026Q2",
+  "title": "新季成分变更：本期核到 B 全投红股，A-B 互持结构解散",
+  "source": "paper-desk-fixture/2026Q2-quarterly-package",
+  "received_at": "2026-06-28T09:00:00",
+  "expected_funds": ["A", "B"],
+  "terminal_names": {
+    "STK_BLUE": "蓝股",
+    "STK_RED": "红股",
+    "CASH": "登记现金"
+  },
+  "reports": [
+    {
+      "fund_id": "A",
+      "source": "A-2026Q2-成分份额表",
+      "received_at": "2026-06-28T09:05:00",
+      "rows": [
+        {"target": "STK_BLUE", "kind": "ASSET", "weight": "1/2", "ref": "A-Q2-1"},
+        {"target": "B", "kind": "FUND", "weight": "1/2", "ref": "A-Q2-2"}
+      ]
+    },
+    {
+      "fund_id": "B",
+      "source": "B-2026Q2-成分份额表",
+      "received_at": "2026-06-28T09:06:00",
+      "rows": [
+        {"target": "STK_RED", "kind": "ASSET", "weight": "1", "ref": "B-Q2-1"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "period": "2026Q1",
+  "version": "IND-MAP-2026Q1-v2-RECLASS",
+  "note": "行业重新分类演示版：红股被改挂到新类别；仅影响风险席新审单的归类，不改写任何已冻结基金报告",
+  "asset_category": {
+    "STK_BLUE": "IND_BLUE",
+    "STK_RED": "IND_RECLASS_RED",
+    "STK_GREEN": "IND_GREEN",
+    "STK_YELLOW": "IND_YELLOW",
+    "STK_WHITE": "IND_WHITE",
+    "STK_BLACK": "IND_BLACK",
+    "CASH": "CASH"
+  },
+  "category_name": {
+    "IND_BLUE": "蓝色行业（蓝股类）",
+    "IND_RECLASS_RED": "重分类后红类（原红股）",
+    "IND_GREEN": "绿色行业（绿股类）",
+    "IND_YELLOW": "黄色行业（黄股类）",
+    "IND_WHITE": "白色行业（白股类）",
+    "IND_BLACK": "黑色行业（黑股类）",
+    "CASH": "现金（独立最终类别）"
+  }
+}
