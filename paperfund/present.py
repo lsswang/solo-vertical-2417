@@ -161,3 +161,99 @@ def render_order(order: RiskOrder) -> str:
 
 def render_artifact_brief(art: FundReportArtifact) -> str:
     return render_result(art.result) + f"\n  签件 {art.report_id}（{art.handoff}）封签 {art.seal[:16]}"
+
+
+# ------------------------------------------------- reserve cabinet views
+def render_pressure_report(rep: Any) -> str:
+    """渲染 PressureReport：逐席压力来源 + 成交/入账时间 + 映射变更标注。"""
+    lines = [rule(f"当期行业压力来源事实 {rep.fact_id}（{rep.period} / {rep.category}）")]
+    line_txt = "无压力线" if rep.line is None else f"{rep.line} 个单位"
+    flag = "✗ 已触及/越过压力线" if rep.triggered else "✓ 未达压力线"
+    lines.append(f"  当期映射 {rep.mapping_version}（指纹 {rep.mapping_fingerprint}）；"
+                 f"截至 {rep.as_of}；压力线 {line_txt}；红类合计 {rep.total} 个单位 {flag}")
+    lines.append("  逐席红类归属：" + "；".join(
+        f"{seat}={cats.get(rep.category, 0)}"
+        for seat, cats in sorted(rep.seat_category_totals.items())))
+    lines.append("  压力来源明细（只含已成交且已入账仓位；被拒认购不在内）：")
+    for s in rep.sources:
+        chg = ""
+        if s.mapping_change:
+            c = s.mapping_change
+            chg = (f"  ⚠映射变更 {c['change_id']}：{c['asset_id']} 由 {c['old_category']} 改挂 "
+                   f"{c['new_category']}（基准报告 {c['source_doc']}，公告 {c['announced_at']}，"
+                   f"事后登记 {c['recorded_at']}）")
+        share = "" if s.settled_share is None else f"，结算份额 {s.settled_share}"
+        path = ""
+        if s.representative_path:
+            path = f"；代表链路 {'→'.join(s.representative_path)}" + (
+                f"（路径积 {s.path_product}，精确额以吸收方程解为准）" if s.path_product else "")
+        lines.append(
+            f"    · [{s.position_status}] {s.seat_id} / {s.account_id}：{s.position_id} "
+            f"（{s.instrument_name} {s.amount_position}）→ {s.terminal_name}（{s.terminal_id}）"
+            f" → {s.category_name}（{s.category}）")
+        lines.append(
+            f"        贡献 {s.contribution} 个单位{share}；成交 {s.filled_at}；入账 {s.posted_at}"
+            f"（序 {s.posted_seq}）；凭件 {s.voucher_ref}"
+            + (f"；认购号 {s.subscription_no}" if s.subscription_no else "")
+            + path + chg)
+    lines.append(f"  纳入仓位 {len(rep.included_position_ids)} 笔：{', '.join(rep.included_position_ids)}")
+    lines.append(f"  封签 {rep.seal[:20]}…（canonical SHA-256）")
+    return "\n".join(lines)
+
+
+def render_accounts(summaries: list[dict[str, Any]]) -> str:
+    lines = [rule("训练资金账户 / 准备金柜余额（账户端）", "-")]
+    kind_cn = {"TRAINING": "训练资金账户", "RESERVE": "准备金账户", "BUDGET": "模拟预算池"}
+    for a in summaries:
+        lines.append(f"  · {a['name']}（{a['account_id']}，{kind_cn.get(a['kind'], a['kind'])}）"
+                     f"：余额 {a['balance']} 个单位；分录 {a['entry_count']} 笔")
+    return "\n".join(lines)
+
+
+def render_flows(flows: list[dict[str, Any]], title: str = "学生流水查询") -> str:
+    lines = [rule(f"{title}（{len(flows)} 行）", "-")]
+    if not flows:
+        lines.append("  （无流水）")
+        return "\n".join(lines)
+    for f in flows:
+        direction = "实扣/贷" if f["direction"] == "CREDIT" else "入账/借"
+        attr = f"；归属 {f['seat_id']}" if f.get("seat_id") else ""
+        stu = f"；学生 {f['student_id']}" if f.get("student_id") else ""
+        lines.append(
+            f"  {f['posted_at']}  {f['period']}  {f['payment_no']}  {f['account_id']} "
+            f"{direction} {f['amount']}{attr}{stu}")
+        lines.append(f"      凭件 {f.get('voucher_no', '')}；{f.get('memo', '')}")
+    return "\n".join(lines)
+
+
+def render_payment_summary(pay: Any) -> str:
+    lines = [rule(f"缴款单 {pay.payment_no}（{pay.status}）")]
+    lines.append(kv("凭件原号", pay.voucher_no or "（未生成）"))
+    lines.append(kv("期 / 班", f"{pay.period} / {pay.class_id or '-'}"))
+    lines.append(kv("课堂合同", pay.contract_id))
+    lines.append(kv("结算方式", pay.scheme + (f"（导致过线席 {pay.causing_seat}）" if pay.causing_seat else "")))
+    lines.append(kv("签缴", f"{pay.signed_by}（学生 {pay.student_id or '-'}）"))
+    lines.append(kv("创建 / 付讫", f"{pay.created_at} / {pay.paid_at or '-'}"))
+    lines.append(kv("压力事实", pay.pressure_fact_id + f"（封签 {pay.voucher_sha[:16]}…）" if pay.voucher_sha else pay.pressure_fact_id))
+    lines.append(kv("本期应实补", f"{pay.levy_total} 个单位"))
+    lines.append("  归属与实扣分录：")
+    for a in pay.allocations:
+        lines.append(f"    · {a.seat_id} → {a.account_id}：实扣 {a.amount} 个单位"
+                     f"（红类归属 {a.attribution_red}）")
+        lines.append(f"        依据：{a.reason}")
+    lines.append(f"  台账分录号：{', '.join(pay.entry_ids)}")
+    lines.append("  说明：" + pay.message)
+    return "\n".join(lines)
+
+
+def render_recheck(result: dict[str, Any]) -> str:
+    head = f"凭件复查 {result.get('query_no')} → {'✓ 通过' if result['ok'] else '✗ 异常'}"
+    lines = [rule(head, "-")]
+    lines.append(f"  凭证号 {result.get('voucher_no')}；缴款单 {result.get('payment_no')}；"
+                 f"期 {result.get('period')}；合同 {result.get('contract_id')}；方式 {result.get('scheme')}")
+    lines.append(f"  已付时间 {result.get('paid_at')}；签缴 {result.get('signed_by')}；"
+                 f"应缴 {result.get('levy_total')}；借方合计 {result.get('debit_total')}；"
+                 f"训练账户实扣合计 {result.get('credit_total')}")
+    for p in result.get("problems", []):
+        lines.append(f"  ✗ {p}")
+    return "\n".join(lines)

@@ -1,0 +1,147 @@
+{
+  "class_id": "CLASS-RISK-2026Q4",
+  "period": "2026Q4",
+  "title": "学校风险课准备金柜 2026Q4 种子：两个策略席、训练资金账户、课堂合同、映射变更与旧季已付凭证",
+  "seats": [
+    {
+      "seat_id": "SEAT_JIA",
+      "name": "甲策略席（先持三份红类 STK_RED）",
+      "training_account_id": "TRAIN_JIA",
+      "student_id": "STU-2026-JIA",
+      "operator": "学生甲"
+    },
+    {
+      "seat_id": "SEAT_YI",
+      "name": "乙策略席（后来持两份基准基金 RB，基准报告正式重分类进红类）",
+      "training_account_id": "TRAIN_YI",
+      "student_id": "STU-2026-YI",
+      "operator": "学生乙"
+    }
+  ],
+  "budget_grants": [
+    {"account_id": "TRAIN_JIA", "name": "甲席·训练资金账户（模拟练习资金）", "kind": "TRAINING", "amount": "100", "at": "2026-09-01T09:00:00", "memo": "本学期模拟练习预算拨入"},
+    {"account_id": "TRAIN_YI", "name": "乙席·训练资金账户（模拟练习资金）", "kind": "TRAINING", "amount": "100", "at": "2026-09-01T09:00:00", "memo": "本学期模拟练习预算拨入"},
+    {"account_id": "CABINET_RESERVE", "name": "学校准备金柜·准备金账户", "kind": "RESERVE", "amount": "0", "at": "2026-09-01T09:00:00", "memo": "准备金柜自有账户"},
+    {"account_id": "BUDGET_POOL", "name": "学校模拟预算池", "kind": "BUDGET", "amount": "0", "at": "2026-09-01T09:00:00", "memo": "模拟预算来源池"}
+  ],
+  "contracts": [
+    {
+      "contract_id": "CONTRACT-CLASS-2026Q3-OLD",
+      "period": "2026Q3",
+      "class_id": "CLASS-RISK-2026Q3",
+      "status": "ARCHIVED",
+      "title": "风险课课堂准备金合同（2026Q3 旧季版）",
+      "line": "3",
+      "levy_basis": "PRESSURE_LINE_FULL",
+      "effective_from": "2026-07-01T00:00:00",
+      "effective_to": "2026-09-30T23:59:59",
+      "note": "旧季已按原合同付清；新合同两种方式均自 2026Q4 生效，不追改旧季已付分录",
+      "modes": [
+        {"scheme": "FULL_BY_CAUSING_SEAT", "name": "向导致过线的席全额清缴（旧季唯一约定）", "rule": "旧季甲席持三份红类即触及三份压力线，由甲席全额清缴"}
+      ]
+    },
+    {
+      "contract_id": "CONTRACT-CLASS-2026Q4",
+      "period": "2026Q4",
+      "class_id": "CLASS-RISK-2026Q4",
+      "status": "EFFECTIVE",
+      "title": "风险课课堂准备金合同（2026Q4 当期版）",
+      "line": "4",
+      "levy_basis": "PRESSURE_LINE_FULL",
+      "trigger": "COMBINED_RED_GE_LINE",
+      "effective_from": "2026-10-01T00:00:00",
+      "effective_to": "2026-12-31T23:59:59",
+      "no_retroactive": "双方协议接受两套分担/清缴方式，均从当期合同生效；2026Q3 已付旧季照原号复查，不追改",
+      "modes": [
+        {
+          "scheme": "PRO_RATA_ATTRIBUTION",
+          "name": "按实际风险归属共同分担",
+          "rule": "本期补准备款四份，按各席经穿透与当季正式行业映射认定的红类归属额比例分摊"
+        },
+        {
+          "scheme": "FULL_BY_CAUSING_SEAT",
+          "name": "向导致这次过线的席全额清缴",
+          "rule": "按成交/入账时间线与映射变更时刻定位首个使合计红类达到压力线的检查点；该点的边际红类来自哪一席，即由该席全额清缴四份"
+        }
+      ]
+    }
+  ],
+  "mapping_changes": [
+    {
+      "change_id": "MAPCHG-20261203-01",
+      "period": "2026Q4",
+      "asset_id": "STK_BENCH",
+      "old_category": "IND_BENCH",
+      "new_category": "IND_RED",
+      "mapping_from_version": "IND-MAP-2026Q4-SEATS-v1",
+      "mapping_to_version": "IND-MAP-2026Q4-BENCH-v2",
+      "announced_at": "2026-12-03T18:00:00",
+      "recorded_at": "2026-12-05T08:40:00",
+      "source_doc": "BENCH-REPORT-2026Q4-07",
+      "note": "基准报告正式公告：基准成分股 STK_BENCH 自公告起归入红色行业；学校柜方 12-05 08:40 事后登记更正"
+    }
+  ],
+  "positions": [
+    {
+      "position_id": "POS-JIA-RED-3",
+      "seat_id": "SEAT_JIA",
+      "account_id": "TRAIN_JIA",
+      "instrument_type": "ASSET",
+      "instrument_id": "STK_RED",
+      "amount": "3",
+      "filled_at": "2026-11-18T10:05:00",
+      "posted_at": "2026-11-18T16:30:00",
+      "posted_seq": 1,
+      "status": "FILLED",
+      "voucher_ref": "VCH-POS-JIA-20261118-01",
+      "source_order_no": "",
+      "subscription_no": ""
+    },
+    {
+      "position_id": "POS-YI-RB-2",
+      "seat_id": "SEAT_YI",
+      "account_id": "TRAIN_YI",
+      "instrument_type": "FUND",
+      "instrument_id": "RB",
+      "amount": "2",
+      "filled_at": "2026-11-25T14:00:00",
+      "posted_at": "2026-11-25T17:05:00",
+      "posted_seq": 1,
+      "status": "FILLED",
+      "voucher_ref": "VCH-POS-YI-20261125-01",
+      "source_order_no": "FILL-RB-20261125",
+      "subscription_no": "SIM-RB-20261125-0001"
+    }
+  ],
+  "old_payments": [
+    {
+      "payment_no": "PAY-2026Q3-0001",
+      "voucher_no": "VCH-PAY-2026Q3-0001",
+      "period": "2026Q3",
+      "class_id": "CLASS-RISK-2026Q3",
+      "contract_id": "CONTRACT-CLASS-2026Q3-OLD",
+      "scheme": "FULL_BY_CAUSING_SEAT",
+      "paid_at": "2026-09-28T10:00:00",
+      "created_at": "2026-09-28T09:30:00",
+      "signed_by": "教员-王老师",
+      "student_id": "STU-2026-JIA",
+      "total": "3",
+      "line": "3",
+      "note": "旧季正常缴款：甲席三份红类触及三份压力线，按旧合同由甲席训练账户实扣 3 份入准备金；凭证照原号封存",
+      "allocations": [
+        {
+          "seat_id": "SEAT_JIA",
+          "account_id": "TRAIN_JIA",
+          "amount": "3",
+          "attribution_red": "3",
+          "reason": "2026Q3 甲席先持三份红类 STK_RED，合计恰为压力线 3，按旧季合同全额清缴"
+        }
+      ],
+      "entries": [
+        {"account_id": "TRAIN_JIA", "direction": "CREDIT", "amount": "3", "seat_id": "SEAT_JIA", "memo": "2026Q3 补准备款实扣（旧合同，原号）"},
+        {"account_id": "CABINET_RESERVE", "direction": "DEBIT", "amount": "3", "seat_id": "", "memo": "2026Q3 准备金进账（旧季已付）"}
+      ],
+      "materials": {"contract_ref": "CONTRACT-CLASS-2026Q3-OLD", "pressure_ref": "PF-2026Q3-IND_RED-OLDSEAL", "voucher_pack": "VCHPKG-2026Q3-0001", "seed": "旧季已付凭证包"}
+    }
+  ]
+}

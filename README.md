@@ -19,6 +19,12 @@
   行业重新分类都不会改写已冻结报告或旧风险单。
 - 提供三套离线接口：**发报告**（ingest/freeze/issue）、**办认购**（review/
   submit_subscription）、**回查**（order/report/batch/trace），CLI 与 Python API 同构。
+- 另有**学校准备金柜**（`paperfund.reserve`）：从**已成交入账的实际仓位**（含真实获准
+  基金认购）用同一穿透引擎找当期行业压力来源，逐行标明成交/入账时间与行业映射变更；
+  被拒认购不占风险、互持底层红类不重复计数。柜方独立持有课堂合同、已付分录与模拟预算，
+  凭封存压力事实受理签缴并在训练资金账户与准备金账户间做幂等真实转款，支持按流水查
+  本期/归属/实扣、归类更正联动待缴、同单重复办理不重扣、凭件还原与旧期凭证照原号复查；
+  两种分担/清缴合同方式（按归属比例、导致过线席全额）均有端到端演示与测试。
 
 ## 快速运行
 
@@ -26,10 +32,24 @@
 # 端到端情景演示（45 项断言，覆盖题设全部情节），输出同时落到 out/demo_run.log
 python3 demo.py
 
-# 单元/情景测试（22 项）
+# 学校准备金柜 × 席位行业压力线情景（39 项断言；含 Git 工作树内复跑 cap.py、
+# 实际仓位压力源接口、更正前后待缴、真实转款、幂等不重扣、旧凭件原号复查、
+# 两套分担方式与四线程近同时过账竞速）
+python3 reserve_demo.py
+
+# 单元/情景测试（41 项）
 python3 -m unittest discover -s tests -v
 
-# 命令行手工走一遍
+# 准备金柜 CLI（先跑 reserve_demo.py 生成 out/state_reserve）
+python3 -m paperfund.reserve_cli pressure --state out/state_reserve \
+    --period 2026Q4 --mapping data/industry_map_2026Q4_benchmark_reclass.json --line 4
+python3 -m paperfund.reserve_cli flows --state out/state_reserve --period 2026Q4
+python3 -m paperfund.reserve_cli accounts --state out/state_reserve
+python3 -m paperfund.reserve_cli recheck --state out/state_reserve \
+    --no VCH-PAY-2026Q3-0001
+# 也可经主 CLI 转发：python3 -m paperfund.cli reserve accounts --state out/state_reserve
+
+# 命令行手工走一遍（穿透台旧线）
 python3 -m paperfund.cli ingest   --state /tmp/state --package data/reports_2026Q1_ten.json
 python3 -m paperfund.cli accounts --state /tmp/state --file data/accounts_demo.json
 python3 -m paperfund.cli freeze   --state /tmp/state --period 2026Q1
@@ -55,15 +75,27 @@ paperfund/
   engine.py      穿透引擎：吸收方程组求解、封闭组识别、未知质量传播回查
   risk.py        风险席：直接持仓+穿透敞口聚合、逐行业绝对上限、退件资产溯源
   platform.py    离线台账：收表、整批冻结、逐件签发、审单发号、持久化与回查
-  present.py     中文报告/风险单/追溯渲染
+  reserve.py     席位实际仓位台账 + 当期压力来源接口 + 学校准备金柜
+                 （课堂合同/模拟预算/借贷分录/签缴转款/流水/凭件原号复查/幂等）
+  reserve_cli.py 准备金柜与压力源 CLI（亦可经 `python -m paperfund.cli reserve ...` 转发）
+  cabinet.py     准备金柜术语兼容再导出（from paperfund.cabinet import SchoolReserveCabinet）
+  present.py     中文报告/风险单/追溯/压力事实/流水/凭件复查渲染
   loaders.py     映射/上限/报告包 JSON 加载
-  cli.py         命令行接口
+  cli.py         命令行接口（含 reserve 子命令转发）
 data/            题设夹具：2026Q1 十只基金季报、2026Q2 变更季、2026Q3 循环案、
                  2026Q4 缺报案、Q1/Q2/Q3/Q4 当季行业映射（含 Q1 重分类 v2 对照版）、
-                 两套上限、三个账户
-tests/           22 个 unittest
+                 两套上限、三个账户；
+                 准备金柜线另含 2026Q4 席位包（RB→STK_BENCH）、Q4 更正前映射
+                 （SEATS-v1）与基准报告重分类映射（BENCH-v2）、红类压力线 4、
+                 reserve_seed_2026Q4.json（两席/训练账户/双方式合同/映射变更/
+                 甲 3 红+乙 2 基准仓/2026Q3 已付旧单）
+tests/           41 个 unittest（test_platform 22 + test_reserve 19）
 demo.py          九幕端到端演示 + 断言 + out/demo_summary.json
-out/             演示日志、摘要、各模式状态目录（可随时删除重建）
+reserve_demo.py  准备金柜七幕情景 + 39 项断言 + out/reserve_summary.json
+baseline_checks/cap.py  基线检查：同额 12 元 A 一准（空户）一拒（ACCT_RED1 旧仓红类超线）
+out/             演示日志、摘要、各模式状态目录（可随时删除重建）；
+                 cap_worktree_run.log 为保留 Git 工作树内复跑 cap.py 的留痕
+.worktrees/      保留的 Git 工作树 cap-baseline（钉在起始快照 e696636，可复跑 cap.py）
 ```
 
 ## 结算数学
@@ -192,6 +224,124 @@ order = pf.submit_subscription(
 print(order.status, order.code, order.subscription_no)
 print(pf.get_order(order.order_no))            # 回查（也可用认购号）
 print(pf.trace_fund(account_id="ACCT_LOOP", fund_id="W", period="2026Q3", amount=76))
+```
+
+## 学校准备金柜与两席行业压力线（2026Q4 情景）
+
+`reserve_demo.py` 在同一套精确有理数引擎上叠加“实际仓位压力源 + 学校准备金柜”，
+把题设最后一段故事完整跑到**准备金进账**。运行 `python3 reserve_demo.py`（39 项断言），
+关键结果落 `out/reserve_summary.json`。
+
+### 情景事实（同一组真实持仓，全程不换数）
+
+- 本期（2026Q4）行业压力线为 **4 个单位**（`data/limits_reserve_line4.json`，`IND_RED=4`）。
+- **甲席 `SEAT_JIA`** 先持 `3` 份红类：直接标的 `STK_RED` 3 元
+  （2026-11-18 成交、当日 16:30 入账，凭件 `VCH-POS-JIA-20261118-01`），
+  对应训练资金账户 `TRAIN_JIA`（模拟预算 100）。
+- **乙席 `SEAT_YI`** 后来持 `2` 份基准基金 `RB`（2026-11-25 成交/入账，
+  认购号 `SIM-RB-20261125-0001`）；`RB` 100% 落点基准成分股 `STK_BENCH`。
+  期初映射 `IND-MAP-2026Q4-SEATS-v1` 把 `STK_BENCH` 挂在非红类 `IND_BENCH`；
+  **基准报告 `BENCH-REPORT-2026Q4-07` 正式重分类**（事件
+  `MAPCHG-20261203-01`，2026-12-03 18:00 公告生效，柜方 2026-12-05 08:40 事后登记），
+  新映射 `IND-MAP-2026Q4-BENCH-v2` 将 `STK_BENCH` 改挂 `IND_RED`。
+- 于是：更正前红类合计 `3`（甲 3，乙在 `IND_BENCH` 2）< 线 4 → **待缴 0**；
+  **仅更正真实持仓归类、无任何新成交**，更正后红类 `3+2=5` ≥ 线 4 → 触发，
+  合同计提规则 `PRESSURE_LINE_FULL` 下**本期应实补 4 个单位**。
+- 时间线检查点 `determine_causing_seat([更正前事实, 更正后事实], 4)` 给出：
+  首个过线检查点边际增量 `{SEAT_JIA: 0, SEAT_YI: 2}`，
+  **导致这次过线的席 = 乙席**（没有乙的重分类入红，甲的 3 始终在线内）。
+
+### 压力来源接口（从实际仓位找当期压力）
+
+```python
+from paperfund import Platform, SchoolReserveCabinet, PressureSourceService, PaymentRequest
+
+cab = SchoolReserveCabinet("out/state_reserve")
+cab.seed_from_dict(load_json("data/reserve_seed_2026Q4.json"))   # 合同/预算/旧分录/仓位/变更
+pf = Platform("out/state_reserve/risk")                          # 席位季报包已 freeze
+svc = PressureSourceService(pf, cab.book)
+fact = svc.compute("2026Q4", mapping_v2, category="IND_RED", line=4,
+                   now="2026-12-05T08:45:00", as_of="2026-12-05T08:45:00")
+```
+
+`PressureReport`（带 canonical SHA-256 封签，可 `to_dict/from_dict` 回读校验）逐行给出
+`SourceLine`：席位/训练账户、仓位号、**仓位状态 `FILLED`**、**成交时间 `filled_at`**、
+**入账时间 `posted_at` 与同刻顺序 `posted_seq`**、成交凭件号/真实认购号、
+穿透结算份额与精确贡献金额、代表链路与路径积，以及命中的 **`mapping_change` 映射变更**
+（变更号、旧类→新类、基准报告号、公告与登记时间）。三条计数纪律由代码强制：
+
+1. **只认已成交且入账的仓位**（`Position.status=FILLED`）；风险席的被拒/阻断单
+   没有认购号，`PositionBook.record_approved_order` 对非 `APPROVED` 单一律抛错，
+   演示中 `ACCT_RED1` 那张红类 5>4 的退件不产生任何仓位。
+2. **互持底层红类不重复算两次**：基金仓位只取吸收方程组解出的终端份额
+   （Q1 `A→STK_RED=1/3`，`A↔B` 循环已精确求解），绝不把基金边当行业敞口、
+   也不按路径乘积重复累加；代表路径积（如 `A→B→STK_RED=1/4`）仅作链路示意，
+   入账金额按解（12×1/3=4）。断言：A、B 各持 1 元时红类合计恰为 `1/3+2/3=1`；
+   `(position_id, terminal_id)` 去重键唯一。
+3. 映射只在聚合时套用；换映射/登记变更不回写冻结报告，旧事实封签不变。
+
+### 准备金柜：合同、已付分录、模拟预算与真实转款
+
+`SchoolReserveCabinet` 状态目录下独立持有：`contracts/`（课堂合同）、
+`accounts/accounts.json` + `seats.json`（训练资金账户/准备金账户/预算池）、
+`entries/journal.json`（借贷分录）、`payments/`（缴款单）、`vouchers/`（原号凭件）、
+`pressure_facts/`（封存压力事实）、`positions/`（实际仓位与映射变更）。
+
+- **两套分担方式都写在 2026Q4 当期合同里、均自本期生效**，旧季
+  `CONTRACT-CLASS-2026Q3-OLD` 与已付单 `PAY-2026Q3-0001`/凭件
+  `VCH-PAY-2026Q3-0001`（甲席按旧合同实扣 3、准备金进账 3，2026-09-28）原样封存、
+  不追改。
+- 本期主账套**采用“向导致过线的席全额清缴”（`FULL_BY_CAUSING_SEAT`）**：
+  材料齐（合同引用、已封存且封签有效的压力事实、签缴署名、凭件包）后，
+  `sign_and_pay` 才执行台账转款——
+
+  | 分录 | 账户 | 方向 | 金额 |
+  |---|---|---|---:|
+  | `JE-PAY-2026Q4-0001-T0` | `TRAIN_YI`（乙席训练资金账户） | 贷（实扣） | 4 |
+  | `JE-PAY-2026Q4-0001-R` | `CABINET_RESERVE`（学校准备金柜） | 借（进账） | 4 |
+
+  结果：**乙席实际被扣 4，`TRAIN_YI` 余额 100→96**（Q3 乙无旧付）；
+  甲席本期不被扣，`TRAIN_JIA` 余额 97（=100 预算 − Q3 旧付 3）；
+  准备金账户余额 7（Q3 3 + Q4 4）；全柜借贷试算 `207=207`。
+- **学生流水** `cab.list_flows(period="2026Q4", student_id="STU-2026-YI")`
+  可查到本期、归属席、实扣金额、原号凭件与入账时间；账户端
+  `cab.account_summary("TRAIN_YI")` / `cab.list_accounts()` 给出哪一席被扣与
+  可办后续纸面业务的余额。
+- **近同时过账**：转款事务用进程内 `RLock` + 状态目录 `flock` 串行化，
+  分录号按 `JE-<缴款单号>-<行>` 确定性生成并在追加时按 id 去重，缴款单以
+  `payment_no` 为幂等键。演示中同一单 09:00:00 与 09:00:01 两次提交、
+  以及分担账套里 4 线程 `Barrier` 竞速同一张单，都恰好只过账一次
+  （其余调用返回原已付单且 `replayed=True`，余额与分录数不变；
+  `tests/test_reserve.py` 另有 6 线程用例）。
+- **材料不齐**（如缺署名/凭件包）抛 `MaterialsIncomplete`，留
+  `MATERIALS_INCOMPLETE` 单但**不产生任何分录、不扣款**。
+- **还原凭件 + 同一张单记为已付 + 再办不重扣**：`restore_voucher(PAY_Q4)`
+  按封存的同一张单与分录重建 `vouchers/VCH-PAY-2026Q4-0001.json`（封签不变）；
+  `mark_slip_paid(PAY_Q4)` 只把同一张单补记为已付（要求引用分录都在账上，
+  绝不新增扣款）；此后再次 `sign_and_pay` 仍幂等返回原单。
+- **旧期凭证照原号复查**：`recheck_voucher("VCH-PAY-2026Q3-0001")`
+  （或用缴款单号 `PAY-2026Q3-0001` 反查）重算凭件封签、比对缴款单封签、
+  核对借贷合计与引用分录；篡改凭件金额会被 `VoucherRecheckFailed` 级别的
+  `ok=False` + “封签不一致”问题检出（测试覆盖）。
+- **另一套方式同样端到端跑通**（独立账套 `out/state_reserve_prorata`）：
+  `PRO_RATA_ATTRIBUTION` 按红类归属 3:2 分摊四份 → 甲 `4×3/5=12/5`、
+  乙 `4×2/5=8/5`，合计恰为 4；对应两条训练账户贷方分录 + 一条准备金借方分录，
+  余额 `TRAIN_JIA=473/5`、`TRAIN_YI=492/5`、准备金 7。两套方式由合同选择、
+  互不串账，演示与测试同时覆盖。
+
+### API 一览
+
+```python
+cab.seed_from_dict(load_seed("data/reserve_seed_2026Q4.json"))
+fact = cab.get_pressure_fact(fact_id)                 # 取已封存压力事实（验封签）
+plan = cab.plan_levy(pressure_fact_id=fact_id, contract_id="CONTRACT-CLASS-2026Q4",
+                     scheme="FULL_BY_CAUSING_SEAT", pre_fact_id=before_id)  # 待缴方案
+pay = cab.sign_and_pay(PaymentRequest(...))           # 材料齐→真实转款；同单幂等
+cab.mark_slip_paid("PAY-2026Q4-0001")                 # 恢复：仅补记已付
+cab.restore_voucher("PAY-2026Q4-0001")                # 还原凭件
+cab.recheck_voucher("VCH-PAY-2026Q3-0001")           # 旧凭件原号复查
+cab.list_flows(period="2026Q4", seat_id="SEAT_YI", student_id="STU-2026-YI")
+cab.account_summary("TRAIN_YI"); cab.trial_balance()
 ```
 
 ## 设计约束与边界

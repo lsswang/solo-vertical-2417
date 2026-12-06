@@ -1,0 +1,22 @@
+{
+  "period": "2026Q4",
+  "title": "准备金柜本期情景：乙席持有的基准成分基金 RB，100% 落点基准成分股 STK_BENCH",
+  "source": "paper-desk-fixture/2026Q4-seats-package",
+  "received_at": "2026-10-08T09:00:00",
+  "expected_funds": ["RB"],
+  "terminal_names": {
+    "STK_BENCH": "基准成分股（基准报告标的）",
+    "STK_RED": "红股"
+  },
+  "reports": [
+    {
+      "fund_id": "RB",
+      "source": "RB-2026Q4-成分份额表",
+      "received_at": "2026-10-08T09:05:00",
+      "doc_id": "VCH-2026Q4-RB",
+      "rows": [
+        {"target": "STK_BENCH", "kind": "ASSET", "weight": "1", "ref": "RB-Q4-1"}
+      ]
+    }
+  ]
+}

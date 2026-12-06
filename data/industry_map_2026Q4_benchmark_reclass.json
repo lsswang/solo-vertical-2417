@@ -1,0 +1,29 @@
+{
+  "period": "2026Q4",
+  "version": "IND-MAP-2026Q4-BENCH-v2",
+  "title": "2026Q4 基准报告正式重分类版：BENCH-REPORT-2026Q4-07 公告把基准成分股 STK_BENCH 正式改挂红类 IND_RED",
+  "note": "仅改变风险席/准备金柜新事实的行业归类；不改写任何已冻结基金报告与旧季已付凭证",
+  "change_event": {
+    "change_id": "MAPCHG-20261203-01",
+    "asset_id": "STK_BENCH",
+    "old_category": "IND_BENCH",
+    "new_category": "IND_RED",
+    "announced_at": "2026-12-03T18:00:00",
+    "recorded_at": "2026-12-05T08:40:00",
+    "source_doc": "BENCH-REPORT-2026Q4-07"
+  },
+  "asset_category": {
+    "STK_RED": "IND_RED",
+    "STK_BENCH": "IND_RED",
+    "STK_BLUE": "IND_BLUE",
+    "STK_GREEN": "IND_GREEN",
+    "CASH": "CASH"
+  },
+  "category_name": {
+    "IND_RED": "红色行业（红类，含基准报告正式重分类入红的 STK_BENCH）",
+    "IND_BENCH": "基准成分行业（重分类前旧类，仅留痕）",
+    "IND_BLUE": "蓝色行业（蓝股类）",
+    "IND_GREEN": "绿色行业（绿股类）",
+    "CASH": "现金（独立最终类别）"
+  }
+}

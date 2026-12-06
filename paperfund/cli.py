@@ -256,6 +256,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "reserve":
+        # 转发到准备金柜 CLI：python -m paperfund.cli reserve accounts --state ...
+        from .reserve_cli import main as reserve_main
+        return reserve_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)

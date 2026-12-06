@@ -1,0 +1,19 @@
+{
+  "period": "2026Q4",
+  "version": "IND-MAP-2026Q4-SEATS-v1",
+  "title": "2026Q4 期初正式行业映射（更正前）：基准成分股 STK_BENCH 挂基准类 IND_BENCH，不计红类",
+  "asset_category": {
+    "STK_RED": "IND_RED",
+    "STK_BENCH": "IND_BENCH",
+    "STK_BLUE": "IND_BLUE",
+    "STK_GREEN": "IND_GREEN",
+    "CASH": "CASH"
+  },
+  "category_name": {
+    "IND_RED": "红色行业（红类）",
+    "IND_BENCH": "基准成分行业（基准报告跟踪类，非红类）",
+    "IND_BLUE": "蓝色行业（蓝股类）",
+    "IND_GREEN": "绿色行业（绿股类）",
+    "CASH": "现金（独立最终类别）"
+  }
+}

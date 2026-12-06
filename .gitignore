@@ -3,4 +3,5 @@ __pycache__/
 *.tmp
 paperfund_state/
 out/state_*/
+.worktrees/
 /tmp/

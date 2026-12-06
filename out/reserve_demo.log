@@ -1,0 +1,196 @@
+
+ 零、保留 Git 工作树，先在主树与工作树各跑 baseline_checks/cap.py ============
+  [cap.py:主树 /workspace] rc=0 The same addition fits an empty account and breaches a seeded account.
+  [cap.py:保留工作树 .worktrees/cap-baseline] rc=0 The same addition fits an empty account and breaches a seeded account.
+  Git 工作树：/workspace/.worktrees/cap-baseline（git worktree list 可查；cap.py 断言通过即基线未被改动）
+    [PASS] 主树 cap.py：同额认购一准一拒断言通过  → The same addition fits an empty account and breaches a seeded account.
+    [PASS] 保留 Git 工作树内 cap.py 同样通过（基线可复跑）  → /workspace/.worktrees/cap-baseline
+
+ 一、风险课旧仓线：cap.py 同一组真实持仓接入压力来源接口 =====================
+    [PASS] 空户同额 12 元 A 真实获准并发号  → APPROVED SIM-20260330-0001
+    [PASS] ACCT_RED1 同额申请因先前实持 1 元红类超线被退件  → total=5
+ 当期行业压力来源事实 PF-2026Q1-IND_RED-87c41f7d816b2199（2026Q1 / IND_RED） =
+  当期映射 IND-MAP-2026Q1-v1（指纹 f6b19db83aafae7d）；截至 2026-03-30T10:02:00；压力线 4 个单位；红类合计 5 个单位 ✗ 已触及/越过压力线
+  逐席红类归属：SEAT_COURSE_EMPTY=4；SEAT_COURSE_RED1=1
+  压力来源明细（只含已成交且已入账仓位；被拒认购不在内）：
+    · [FILLED] SEAT_COURSE_RED1 / ACCT_RED1：POS-COURSE-RED1-BASE （直接持仓 STK_RED 1）→ 红股（STK_RED） → 红色行业（红类）（IND_RED）
+        贡献 1 个单位，结算份额 1；成交 2026-03-28T10:00:00；入账 2026-03-28T16:00:00（序 1）；凭件 VCH-OLD-RED1-20260328；代表链路 STK_RED（路径积 1，精确额以吸收方程解为准）
+    · [FILLED] SEAT_COURSE_EMPTY / ACCT_EMPTY：POS-COURSE-EMPTY-A12 （基金 A 持仓 12）→ 蓝股（STK_BLUE） → 蓝色行业（蓝股类）（IND_BLUE）
+        贡献 8 个单位，结算份额 2/3；成交 2026-03-30T10:00:00；入账 2026-03-30T10:00:00（序 1）；凭件 FILL-SIM-20260330-0001；认购号 SIM-20260330-0001；代表链路 A→STK_BLUE（路径积 1/2，精确额以吸收方程解为准）
+    · [FILLED] SEAT_COURSE_EMPTY / ACCT_EMPTY：POS-COURSE-EMPTY-A12 （基金 A 持仓 12）→ 红股（STK_RED） → 红色行业（红类）（IND_RED）
+        贡献 4 个单位，结算份额 1/3；成交 2026-03-30T10:00:00；入账 2026-03-30T10:00:00（序 1）；凭件 FILL-SIM-20260330-0001；认购号 SIM-20260330-0001；代表链路 A→B→STK_RED（路径积 1/4，精确额以吸收方程解为准）
+  纳入仓位 2 笔：POS-COURSE-EMPTY-A12, POS-COURSE-RED1-BASE
+  封签 1b077308693ed27a898b…（canonical SHA-256）
+    [PASS] 接口从实际仓位找到空户 A 的红类压力 = 12×1/3 = 4（恰顶线）  → empty_red=4
+    [PASS] ACCT_RED1 实际仓位只有旧底仓 1 元红；被拒的 12 元 A 不占风险（若计入应为 5）  → red1_actual=1
+    [PASS] 来源行标明已成交状态、成交/入账时间与凭件、认购号
+    [PASS] A↔B 互持走吸收方程精确份额 1/3；代表路径 A→B→STK_RED 路径积 1/4 仅作链路示意，入账金额按解 4 而非路径积 3  → path=['A', 'B', 'STK_RED'] product=1/4
+    [PASS] 压力事实带封签且可 JSON 序列化、回读后封签校验一致  → PF-2026Q1-IND_RED-87c41f7d816b2199
+    [PASS] A、B 各持 1 元（互为互持）：底层红类按解 1/3+2/3=1，不重复计数  → dedup_red=1
+    [PASS] 去重键 (仓位,终端) 唯一且红类来源行恰好 2 行（A 一行、B 一行）
+
+ 二、学校准备金柜：合同/预算/旧分录就位，用更正前后同一组真实持仓算待缴 ======
+ 训练资金账户 / 准备金柜余额（账户端） ---------------------------------------
+  · 学校模拟预算池（BUDGET_POOL，模拟预算池）：余额 200 个单位；分录 2 笔
+  · 学校准备金柜·准备金账户（CABINET_RESERVE，准备金账户）：余额 3 个单位；分录 1 笔
+  · 甲席·训练资金账户（模拟练习资金）（TRAIN_JIA，训练资金账户）：余额 97 个单位；分录 2 笔
+  · 乙席·训练资金账户（模拟练习资金）（TRAIN_YI，训练资金账户）：余额 100 个单位；分录 1 笔
+    [PASS] 柜内独立持有两份课堂合同（Q3 归档旧合同 + Q4 生效双方式合同）
+    [PASS] 两席训练账户各有 100 模拟练习资金预算拨入；Q3 旧付后甲 97、乙 100、准备金 3  → JIA=97 YI=100 RES=3
+ 当期行业压力来源事实 PF-2026Q4-IND_RED-188d7908c5bf6aa7（2026Q4 / IND_RED） =
+  当期映射 IND-MAP-2026Q4-SEATS-v1（指纹 5896a92f392e5c33）；截至 2026-12-04T17:00:00；压力线 4 个单位；红类合计 3 个单位 ✓ 未达压力线
+  逐席红类归属：SEAT_JIA=3；SEAT_YI=0
+  压力来源明细（只含已成交且已入账仓位；被拒认购不在内）：
+    · [FILLED] SEAT_JIA / TRAIN_JIA：POS-JIA-RED-3 （直接持仓 STK_RED 3）→ 红股（STK_RED） → 红色行业（红类）（IND_RED）
+        贡献 3 个单位，结算份额 1；成交 2026-11-18T10:05:00；入账 2026-11-18T16:30:00（序 1）；凭件 VCH-POS-JIA-20261118-01；代表链路 STK_RED（路径积 1，精确额以吸收方程解为准）
+    · [FILLED] SEAT_YI / TRAIN_YI：POS-YI-RB-2 （基金 RB 持仓 2）→ 基准成分股（基准报告标的）（STK_BENCH） → 基准成分行业（基准报告跟踪类，非红类）（IND_BENCH）
+        贡献 2 个单位，结算份额 1；成交 2026-11-25T14:00:00；入账 2026-11-25T17:05:00（序 1）；凭件 VCH-POS-YI-20261125-01；认购号 SIM-RB-20261125-0001；代表链路 RB→STK_BENCH（路径积 1，精确额以吸收方程解为准）  ⚠映射变更 MAPCHG-20261203-01：STK_BENCH 由 IND_BENCH 改挂 IND_RED（基准报告 BENCH-REPORT-2026Q4-07，公告 2026-12-03T18:00:00，事后登记 2026-12-05T08:40:00）
+  纳入仓位 2 笔：POS-JIA-RED-3, POS-YI-RB-2
+  封签 f99b4a10dc07e7558982…（canonical SHA-256）
+    [PASS] 归类更正前：红类仅甲 3 份（乙 2 份在 IND_BENCH），合计 3 < 压力线 4 → 不触发、待缴 0  → total=3 triggered=False
+    [PASS] 更正前待缴方案 levy=0、无扣款归属
+ 当期行业压力来源事实 PF-2026Q4-IND_RED-22056f2edfe505bd（2026Q4 / IND_RED） =
+  当期映射 IND-MAP-2026Q4-BENCH-v2（指纹 6c7d81d2a7b118ab）；截至 2026-12-05T08:45:00；压力线 4 个单位；红类合计 5 个单位 ✗ 已触及/越过压力线
+  逐席红类归属：SEAT_JIA=3；SEAT_YI=2
+  压力来源明细（只含已成交且已入账仓位；被拒认购不在内）：
+    · [FILLED] SEAT_JIA / TRAIN_JIA：POS-JIA-RED-3 （直接持仓 STK_RED 3）→ 红股（STK_RED） → 红色行业（红类，含基准报告正式重分类入红的 STK_BENCH）（IND_RED）
+        贡献 3 个单位，结算份额 1；成交 2026-11-18T10:05:00；入账 2026-11-18T16:30:00（序 1）；凭件 VCH-POS-JIA-20261118-01；代表链路 STK_RED（路径积 1，精确额以吸收方程解为准）
+    · [FILLED] SEAT_YI / TRAIN_YI：POS-YI-RB-2 （基金 RB 持仓 2）→ 基准成分股（基准报告标的）（STK_BENCH） → 红色行业（红类，含基准报告正式重分类入红的 STK_BENCH）（IND_RED）
+        贡献 2 个单位，结算份额 1；成交 2026-11-25T14:00:00；入账 2026-11-25T17:05:00（序 1）；凭件 VCH-POS-YI-20261125-01；认购号 SIM-RB-20261125-0001；代表链路 RB→STK_BENCH（路径积 1，精确额以吸收方程解为准）  ⚠映射变更 MAPCHG-20261203-01：STK_BENCH 由 IND_BENCH 改挂 IND_RED（基准报告 BENCH-REPORT-2026Q4-07，公告 2026-12-03T18:00:00，事后登记 2026-12-05T08:40:00）
+  纳入仓位 2 笔：POS-JIA-RED-3, POS-YI-RB-2
+  封签 6fef770d6118a29e4dcf…（canonical SHA-256）
+    [PASS] 仅更正真实持仓归类（无新成交）：红类合计 3→5，越过四份压力线，本期应实补 4
+    [PASS] 甲 3 份 STK_RED 一直属红类、无映射变更标注；乙 2 份 RB→STK_BENCH 结算份额 1
+    [PASS] 乙的来源行标明映射变更 MAPCHG-20261203-01：IND_BENCH→IND_RED，依据基准报告 BENCH-REPORT-2026Q4-07 与公告/登记时间
+    [PASS] 近同时过账/事后更正时间线定位：首个过线检查点边际增量唯一来自乙（+2），导致过线席=乙  → {"crossed": true, "checkpoint": "correction-after", "pre_total": "3", "post_total": "5", "line": "4", "marginal_by_seat": {"SEAT_JIA": "0", "SEAT_YI": "2"}, "positive_marginal_seats": ["SEAT_YI"], "causing_seat": "SEAT_YI", "rule": "首个越过压力线的检查点上，红类边际增量唯一来自该席"}
+  采用方案（全额清缴）： 压力事实 PF-2026Q4-IND_RED-22056f2edfe505bd：红类 5 ≥ 线 4，本期应实补 4 个单位；方式 FULL_BY_CAUSING_SEAT
+    → SEAT_YI TRAIN_YI 实扣 4；该席 VCH-POS-YI-20261125-01 的 STK_BENCH 共 2 份，因基准报告 BENCH-REPORT-2026Q4-07 于 2026-12-03T18:00:00 正式从 IND_BENCH 重分类进 IND_RED，使合计红类越过压力线
+  备选方案（共同分担，仅预览不入主账套）：SEAT_JIA=12/5；SEAT_YI=8/5
+    [PASS] 采用‘导致过线席全额清缴’：本期应实补四份全部由乙席 TRAIN_YI 承担
+    [PASS] 备选‘按归属共同分担’精确为甲 12/5、乙 8/5，合计 4（两套均当期合同有效）
+  [材料不齐拒收] 缺：['SIGNATURE（缺少教员/学生签缴署名）', 'VOUCHER_PACK（缺少成交流水/凭件包编号）', 'CONTRACT_REF（缺少合同凭件引用）', 'PRESSURE_REF（缺少压力事实凭件引用）']
+    [PASS] 材料不齐的正常缴款请求被 MaterialsIncomplete 拒收并留 DRAFT/拒收单
+    [PASS] 拒收不产生任何分录、不扣款（TRAIN_YI 仍为 100、准备金仍为 3）
+
+ 三、一笔材料齐的正常缴款：用压力事实签缴，真实从乙席训练账户转款 ============
+ 缴款单 PAY-2026Q4-0001（PAID） ==============================================
+  凭件原号                         VCH-PAY-2026Q4-0001
+  期 / 班                        2026Q4 / CLASS-RISK-2026Q4
+  课堂合同                         CONTRACT-CLASS-2026Q4
+  结算方式                         FULL_BY_CAUSING_SEAT（导致过线席 SEAT_YI）
+  签缴                           教员-李老师（学生 STU-2026-YI）
+  创建 / 付讫                      2026-12-05T09:00:00 / 2026-12-05T09:00:00
+  压力事实                         PF-2026Q4-IND_RED-22056f2edfe505bd（封签 fa7d12e41de2cddc…）
+  本期应实补                        4 个单位
+  归属与实扣分录：
+    · SEAT_YI → TRAIN_YI：实扣 4 个单位（红类归属 2）
+        依据：该席 VCH-POS-YI-20261125-01 的 STK_BENCH 共 2 份，因基准报告 BENCH-REPORT-2026Q4-07 于 2026-12-03T18:00:00 正式从 IND_BENCH 重分类进 IND_RED，使合计红类越过压力线
+  台账分录号：JE-PAY-2026Q4-0001-T0, JE-PAY-2026Q4-0001-R
+  说明：压力事实 PF-2026Q4-IND_RED-22056f2edfe505bd：红类 5 ≥ 线 4，本期应实补 4 个单位；方式 FULL_BY_CAUSING_SEAT
+    [PASS] 正常缴款单 PAID 并生成原号凭件 VCH-PAY-2026Q4-0001
+    [PASS] 真实转款分录：乙席 TRAIN_YI 贷方实扣 4；准备金柜 CABINET_RESERVE 借方进账 4
+    [PASS] 全柜借贷试算平衡（含预算拨入与 Q3 旧付）  → {'debit_total': '207', 'credit_total': '207', 'balanced': True, 'entry_count': 8}
+
+  近同时重复办理（同一缴款单 09:00:01 再次提交）：
+    [PASS] 同一张单重复办理返回原已付单（replayed），分录仍为 2 条、不重扣
+    [PASS] 凭件可被还原（还原前文件已移除）
+    [PASS] 还原凭件后按原号复查通过、封签与缴款单一致、金额分录相符  → []
+    [PASS] 仅把同一张单记为已付（mark_slip_paid 幂等），再办仍不重扣：分录数不变、余额不变
+
+ 四、账户端与学生流水：查哪一席实际被扣、余额可办后续纸面业务 ================
+ 训练资金账户 / 准备金柜余额（账户端） ---------------------------------------
+  · 学校模拟预算池（BUDGET_POOL，模拟预算池）：余额 200 个单位；分录 2 笔
+  · 学校准备金柜·准备金账户（CABINET_RESERVE，准备金账户）：余额 7 个单位；分录 2 笔
+  · 甲席·训练资金账户（模拟练习资金）（TRAIN_JIA，训练资金账户）：余额 97 个单位；分录 2 笔
+  · 乙席·训练资金账户（模拟练习资金）（TRAIN_YI，训练资金账户）：余额 96 个单位；分录 2 笔
+ 学生乙按流水查 2026Q4（本期/归属/实扣）（2 行） -----------------------------
+  2026-12-05T09:00:00  2026Q4  PAY-2026Q4-0001  CABINET_RESERVE 入账/借 4；学生 STU-2026-YI
+      凭件 VCH-PAY-2026Q4-0001；准备金柜收到 2026Q4 补准备款（1 个归属席）
+  2026-12-05T09:00:00  2026Q4  PAY-2026Q4-0001  TRAIN_YI 实扣/贷 4；归属 SEAT_YI；学生 STU-2026-YI
+      凭件 VCH-PAY-2026Q4-0001；本期补准备款实扣（FULL_BY_CAUSING_SEAT）：该席 VCH-POS-YI-20261125-01 的 STK_BENCH 共 2 份，因基准报告 BENCH-REPORT-2026Q4-07 于 2026-12-03T18:00:00 正式从 IND_BENCH 重分类进 IND_RED，使合计红类越过压力线
+ 学生甲按流水查 2026Q3 旧期（2 行） ------------------------------------------
+  2026-09-28T10:00:00  2026Q3  PAY-2026Q3-0001  TRAIN_JIA 实扣/贷 3；归属 SEAT_JIA；学生 STU-2026-JIA
+      凭件 VCH-PAY-2026Q3-0001；2026Q3 补准备款实扣（旧合同，原号）
+  2026-09-28T10:00:00  2026Q3  PAY-2026Q3-0001  CABINET_RESERVE 入账/借 3；学生 STU-2026-JIA
+      凭件 VCH-PAY-2026Q3-0001；2026Q3 准备金进账（旧季已付）
+    [PASS] 学生乙流水可查到本期 2026Q4、归属 SEAT_YI、实扣金额 4（凭件原号齐全）
+    [PASS] 账户端：乙席 TRAIN_YI 实扣 4 后余额 96，可办后续纸面业务；甲席本期未被扣、余额 97（含 Q3 旧付）
+    [PASS] 旧季学生甲流水仍按原号查到 Q3 实扣 3（PAY-2026Q3-0001 / VCH-PAY-2026Q3-0001）
+
+ 五、旧期凭证照原号复查（不追改已付旧季） ====================================
+ 凭件复查 VCH-PAY-2026Q3-0001 → ✓ 通过 ---------------------------------------
+  凭证号 VCH-PAY-2026Q3-0001；缴款单 PAY-2026Q3-0001；期 2026Q3；合同 CONTRACT-CLASS-2026Q3-OLD；方式 FULL_BY_CAUSING_SEAT
+  已付时间 2026-09-28T10:00:00；签缴 教员-王老师；应缴 3；借方合计 3；训练账户实扣合计 3
+    [PASS] 旧期凭证 VCH-PAY-2026Q3-0001 照原号复查通过：封签有效、甲实扣 3、准备金借 3
+    [PASS] 用旧缴款单号 PAY-2026Q3-0001 也能定位同一原号凭证并复查通过
+    [PASS] 旧季已付单/分录未被本期合同或更正改写（仍 PAID、方案为旧合同全额清缴、金额 3）
+
+ 六、另一套合同方式独立账套跑通：按实际风险归属共同分担（含四线程近同时过账竞速） 
+  四线程同单竞速：返回 4 次；首次过账 1 次；该单分录 3 条
+    CABINET_RESERVE DEBIT 4 归属 -
+    TRAIN_JIA CREDIT 12/5 归属 SEAT_JIA
+    TRAIN_YI CREDIT 8/5 归属 SEAT_YI
+    [PASS] 近同时四线程提交同一张单：恰好一次过账（仅 1 个非 replay 结果），无重复扣款
+    [PASS] 共同分担实扣：甲 TRAIN_JIA 12/5、乙 TRAIN_YI 8/5，准备金进账 4  → JIA=473/5 YI=492/5 RES=7
+    [PASS] 分担账套试算平衡
+
+ 七、产物与接口清单 ==========================================================
+  压力来源接口：
+    from paperfund import Platform, SchoolReserveCabinet, PressureSourceService, PositionBook
+    svc = PressureSourceService(pf, cab.book)
+    fact = svc.compute('2026Q4', mapping_v2, category='IND_RED', line=4)
+  柜方签缴/查询：
+    cab.sign_and_pay(PaymentRequest(...))   # 材料齐+事实封签→真实转款，同单幂等
+    cab.list_flows(period='2026Q4', student_id='STU-2026-YI')
+    cab.account_summary('TRAIN_YI'); cab.recheck_voucher('VCH-PAY-2026Q3-0001')
+  CLI：python3 -m paperfund.reserve_cli pressure --state out/state_reserve \
+          --period 2026Q4 --mapping data/industry_map_2026Q4_benchmark_reclass.json --line 4
+       python3 -m paperfund.reserve_cli flows --state out/state_reserve --period 2026Q4
+       python3 -m paperfund.reserve_cli recheck --state out/state_reserve --no VCH-PAY-2026Q3-0001
+  状态目录：out/state_reserve（主账套·全额清缴）、out/state_reserve_prorata（共同分担对照）、
+            out/state_pressure_course(_book)（风险课 cap 旧仓线）、out/state_dedup_book（防重）
+
+  关键结果已写 /workspace/out/reserve_summary.json
+
+ 断言汇总 ====================================================================
+  [PASS] 主树 cap.py：同额认购一准一拒断言通过
+  [PASS] 保留 Git 工作树内 cap.py 同样通过（基线可复跑）
+  [PASS] 空户同额 12 元 A 真实获准并发号
+  [PASS] ACCT_RED1 同额申请因先前实持 1 元红类超线被退件
+  [PASS] 接口从实际仓位找到空户 A 的红类压力 = 12×1/3 = 4（恰顶线）
+  [PASS] ACCT_RED1 实际仓位只有旧底仓 1 元红；被拒的 12 元 A 不占风险（若计入应为 5）
+  [PASS] 来源行标明已成交状态、成交/入账时间与凭件、认购号
+  [PASS] A↔B 互持走吸收方程精确份额 1/3；代表路径 A→B→STK_RED 路径积 1/4 仅作链路示意，入账金额按解 4 而非路径积 3
+  [PASS] 压力事实带封签且可 JSON 序列化、回读后封签校验一致
+  [PASS] A、B 各持 1 元（互为互持）：底层红类按解 1/3+2/3=1，不重复计数
+  [PASS] 去重键 (仓位,终端) 唯一且红类来源行恰好 2 行（A 一行、B 一行）
+  [PASS] 柜内独立持有两份课堂合同（Q3 归档旧合同 + Q4 生效双方式合同）
+  [PASS] 两席训练账户各有 100 模拟练习资金预算拨入；Q3 旧付后甲 97、乙 100、准备金 3
+  [PASS] 归类更正前：红类仅甲 3 份（乙 2 份在 IND_BENCH），合计 3 < 压力线 4 → 不触发、待缴 0
+  [PASS] 更正前待缴方案 levy=0、无扣款归属
+  [PASS] 仅更正真实持仓归类（无新成交）：红类合计 3→5，越过四份压力线，本期应实补 4
+  [PASS] 甲 3 份 STK_RED 一直属红类、无映射变更标注；乙 2 份 RB→STK_BENCH 结算份额 1
+  [PASS] 乙的来源行标明映射变更 MAPCHG-20261203-01：IND_BENCH→IND_RED，依据基准报告 BENCH-REPORT-2026Q4-07 与公告/登记时间
+  [PASS] 近同时过账/事后更正时间线定位：首个过线检查点边际增量唯一来自乙（+2），导致过线席=乙
+  [PASS] 采用‘导致过线席全额清缴’：本期应实补四份全部由乙席 TRAIN_YI 承担
+  [PASS] 备选‘按归属共同分担’精确为甲 12/5、乙 8/5，合计 4（两套均当期合同有效）
+  [PASS] 材料不齐的正常缴款请求被 MaterialsIncomplete 拒收并留 DRAFT/拒收单
+  [PASS] 拒收不产生任何分录、不扣款（TRAIN_YI 仍为 100、准备金仍为 3）
+  [PASS] 正常缴款单 PAID 并生成原号凭件 VCH-PAY-2026Q4-0001
+  [PASS] 真实转款分录：乙席 TRAIN_YI 贷方实扣 4；准备金柜 CABINET_RESERVE 借方进账 4
+  [PASS] 全柜借贷试算平衡（含预算拨入与 Q3 旧付）
+  [PASS] 同一张单重复办理返回原已付单（replayed），分录仍为 2 条、不重扣
+  [PASS] 凭件可被还原（还原前文件已移除）
+  [PASS] 还原凭件后按原号复查通过、封签与缴款单一致、金额分录相符
+  [PASS] 仅把同一张单记为已付（mark_slip_paid 幂等），再办仍不重扣：分录数不变、余额不变
+  [PASS] 学生乙流水可查到本期 2026Q4、归属 SEAT_YI、实扣金额 4（凭件原号齐全）
+  [PASS] 账户端：乙席 TRAIN_YI 实扣 4 后余额 96，可办后续纸面业务；甲席本期未被扣、余额 97（含 Q3 旧付）
+  [PASS] 旧季学生甲流水仍按原号查到 Q3 实扣 3（PAY-2026Q3-0001 / VCH-PAY-2026Q3-0001）
+  [PASS] 旧期凭证 VCH-PAY-2026Q3-0001 照原号复查通过：封签有效、甲实扣 3、准备金借 3
+  [PASS] 用旧缴款单号 PAY-2026Q3-0001 也能定位同一原号凭证并复查通过
+  [PASS] 旧季已付单/分录未被本期合同或更正改写（仍 PAID、方案为旧合同全额清缴、金额 3）
+  [PASS] 近同时四线程提交同一张单：恰好一次过账（仅 1 个非 replay 结果），无重复扣款
+  [PASS] 共同分担实扣：甲 TRAIN_JIA 12/5、乙 TRAIN_YI 8/5，准备金进账 4
+  [PASS] 分担账套试算平衡
+
+  共 39 项断言，通过 39 项，失败 0 项。

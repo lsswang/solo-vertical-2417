@@ -1,0 +1,7 @@
+{
+  "policy": "POLICY-RESERVE-LINE4",
+  "note": "学校风险课 2026Q4 行业压力线为四份：红类（IND_RED）绝对压力线 4 个单位；触发后本期补准备款按压力线全额计提",
+  "caps": {
+    "IND_RED": "4"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "cap_main_ok": true,
+  "cap_worktree_ok": true,
+  "course": {
+    "empty_red": "4",
+    "red1_actual_from_positions": "1",
+    "rejected_order_no": "RISK-20260330-0002",
+    "rejected_subscription_no": "",
+    "a_settled_share": "1/3",
+    "a_path_product": "1/4",
+    "fact_id": "PF-2026Q1-IND_RED-87c41f7d816b2199"
+  },
+  "dedup_ab_each_1_red_total": "1",
+  "correction": {
+    "before_red": "3",
+    "after_red": "5",
+    "line": "4",
+    "due": "4",
+    "causing_seat": "SEAT_YI",
+    "prorata": {
+      "SEAT_JIA": "12/5",
+      "SEAT_YI": "8/5"
+    },
+    "fact_before": "PF-2026Q4-IND_RED-188d7908c5bf6aa7",
+    "fact_after": "PF-2026Q4-IND_RED-22056f2edfe505bd"
+  },
+  "main_payment": {
+    "payment_no": "PAY-2026Q4-0001",
+    "voucher_no": "VCH-PAY-2026Q4-0001",
+    "scheme": "FULL_BY_CAUSING_SEAT",
+    "adopted": "向导致过线席全额清缴",
+    "deducted_seat": "SEAT_YI",
+    "deducted_account": "TRAIN_YI",
+    "deducted_amount": "4",
+    "balances_after": {
+      "TRAIN_JIA": "97",
+      "TRAIN_YI": "96",
+      "CABINET_RESERVE": "7"
+    },
+    "replay_no_double_deduction": true,
+    "voucher_restore_recheck_ok": true
+  },
+  "old_q3_recheck": {
+    "ok": true,
+    "voucher": "VCH-PAY-2026Q3-0001",
+    "paid_by": "TRAIN_JIA",
+    "amount": "3"
+  },
+  "prorata_run": {
+    "payment_no": "PAY-2026Q4-PR-0001",
+    "entries": 3,
+    "deductions": {
+      "TRAIN_JIA": "12/5",
+      "TRAIN_YI": "8/5"
+    },
+    "balances_after": {
+      "TRAIN_JIA": "473/5",
+      "TRAIN_YI": "492/5",
+      "CABINET_RESERVE": "7"
+    },
+    "thread_race_single_posting": true
+  },
+  "checks_passed": 39,
+  "checks_total": 39
+}
